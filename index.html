@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astral Oracle — Psychedelic 3D Zodiac Wheel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #070212;
+      color: #ffffff;
+    }
+
+    /* Psychedelic Full-Spectrum Cosmic Backdrop */
+    .psyche-bg {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255, 0, 128, 0.30), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(0, 245, 212, 0.26), transparent 42%),
+        radial-gradient(circle at 80% 82%, rgba(255, 214, 10, 0.24), transparent 45%),
+        radial-gradient(circle at 20% 82%, rgba(131, 56, 236, 0.34), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(58, 134, 255, 0.20), transparent 60%);
+      animation: psycheShift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes psycheShift {
+      0%   { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(36deg); }
+    }
+
+    /* Prismatic Rainbow Halo */
+    .prismatic-ring {
+      background: conic-gradient(
+        from 0deg,
+        #ff0055, #ff7b00, #ffd500, #00f59b, #00d9ff, #7b2cbf, #ff0099, #ff0055
+      );
+      animation: spinRainbow 14s linear infinite;
+    }
+    @keyframes spinRainbow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* 3D Gyroscopic Background Rings (non-interactive) */
+    .gyro-wrap {
+      perspective: 1100px;
+      pointer-events: none;
+    }
+    .gyro-ring-1 {
+      animation: gyroSpin1 22s linear infinite;
+    }
+    .gyro-ring-2 {
+      animation: gyroSpin2 30s linear infinite;
+    }
+    @keyframes gyroSpin1 {
+      from { transform: rotateX(64deg) rotateY(16deg) rotateZ(0deg); }
+      to   { transform: rotateX(64deg) rotateY(16deg) rotateZ(360deg); }
+    }
+    @keyframes gyroSpin2 {
+      from { transform: rotateX(56deg) rotateY(-22deg) rotateZ(360deg); }
+      to   { transform: rotateX(56deg) rotateY(-22deg) rotateZ(0deg); }
+    }
+
+    /* 3D Sphere Base (2D hit-plane for 100% reliable clicking + full 3D lighting) */
+    .zodiac-sphere {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.72) 0%, var(--orb-light, #a78bfa) 24%, var(--orb-mid, #4c1d95) 62%, rgba(8, 4, 22, 0.96) 100%);
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.75),
+        0 0 18px var(--orb-glow, rgba(167, 139, 250, 0.45)),
+        inset -6px -10px 16px rgba(0, 0, 0, 0.78),
+        inset 4px 5px 12px rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      transform: translate(-50%, -50%);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .zodiac-sphere::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 18%;
+      width: 34%;
+      height: 19%;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.7) 0%, transparent 75%);
+      transform: rotate(-24deg);
+      pointer-events: none;
+    }
+
+    .zodiac-sphere:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.13);
+      border-color: #ffffff;
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.85),
+        0 0 28px var(--orb-glow, rgba(255, 255, 255, 0.8)),
+        inset -6px -10px 16px rgba(0, 0, 0, 0.72),
+        inset 4px 5px 14px rgba(255, 255, 255, 0.65);
+    }
+
+    /* User Selected State */
+    .zodiac-sphere.is-selected {
+      border: 3px solid #ffffff;
+      box-shadow:
+        0 0 0 4px rgba(0, 245, 212, 0.65),
+        0 0 32px rgba(255, 0, 170, 0.85),
+        inset -6px -10px 16px rgba(0, 0, 0, 0.65),
+        inset 4px 5px 14px rgba(255, 255, 255, 0.85);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* Correct Answer Psychedelic Supernova Glow */
+    .zodiac-sphere.is-correct-glow {
+      background:
+        radial-gradient(circle at 32% 25%, #ffffff 0%, #fef08a 24%, #f59e0b 58%, #db2777 95%);
+      border: 3px solid #fef08a;
+      box-shadow:
+        0 0 25px #fde047,
+        0 0 52px #ff00aa,
+        0 0 80px #00f5d4,
+        inset -5px -8px 14px rgba(120, 20, 80, 0.6),
+        inset 5px 6px 14px rgba(255, 255, 255, 0.95);
+      transform: translate(-50%, -50%) scale(1.18);
+      animation: supernovaPulse 1.4s ease-in-out infinite;
+    }
+
+    .zodiac-sphere.is-missed-wrong {
+      border: 2px solid #fb7185;
+      opacity: 0.65;
+      filter: grayscale(0.35);
+    }
+
+    .zodiac-sphere.is-dimmed {
+      opacity: 0.30;
+      filter: saturate(0.5);
+    }
+
+    @keyframes supernovaPulse {
+      0%, 100% {
+        box-shadow: 0 0 24px #fde047, 0 0 48px #ff00aa, 0 0 70px #00f5d4;
+      }
+      50% {
+        box-shadow: 0 0 36px #ffffff, 0 0 68px #ff7b00, 0 0 96px #00f5d4;
+      }
+    }
+
+    /* 3D Central Crystal Oracle Sphere */
+    .oracle-core-3d {
+      background:
+        radial-gradient(circle at 32% 25%, rgba(255, 255, 255, 0.22) 0%, rgba(35, 14, 78, 0.88) 52%, rgba(9, 4, 28, 0.96) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.85),
+        0 0 48px rgba(255, 0, 170, 0.32),
+        0 0 80px rgba(0, 245, 212, 0.22),
+        inset -10px -16px 32px rgba(0, 0, 0, 0.8),
+        inset 6px 8px 24px rgba(255, 255, 255, 0.2);
+    }
+
+    .sigil-glow {
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col psyche-bg overflow-x-hidden selection:bg-yellow-300 selection:text-slate-950">
+  <!-- Rainbow Starfield -->
+  <canvas id="starfield" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Header -->
+  <header class="relative z-20 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4 pb-1 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full prismatic-ring p-[2.5px] shadow-lg">
+        <div class="w-full h-full rounded-full bg-[#09041c] flex items-center justify-center text-white text-base">
+          ✦
+        </div>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-wide bg-gradient-to-r from-pink-400 via-yellow-300 to-cyan-300 bg-clip-text text-transparent">
+          Astral Oracle
+        </h1>
+        <p class="text-[11px] sm:text-xs text-fuchsia-200/80">Psychedelic 3D Zodiac Wheel</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs font-bold">
+      <div class="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-white flex items-center gap-1.5 backdrop-blur">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-300"></i>
+        <span>Score: <strong id="score-val" class="text-yellow-300">0</strong></span>
+      </div>
+      <div class="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-cyan-200 hidden sm:flex items-center gap-1.5 backdrop-blur">
+        <span>Round <strong id="round-val" class="text-white">1</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-2 sm:py-4 flex flex-col items-center justify-center gap-4">
+
+    <div id="wheel-stage" class="relative w-[335px] h-[335px] sm:w-[550px] sm:h-[550px] md:w-[620px] md:h-[620px] shrink-0">
+
+      <!-- 3D Gyroscopic Rings (Background Only) -->
+      <div class="gyro-wrap absolute inset-0">
+        <div class="absolute inset-[7%] rounded-full border border-cyan-400/30"></div>
+        <div class="absolute inset-[12%] rounded-full border-2 border-dashed border-pink-400/35 gyro-ring-1"></div>
+        <div class="absolute inset-[15%] rounded-full border border-yellow-300/30 gyro-ring-2"></div>
+      </div>
+
+      <!-- Desktop/Tablet Central Crystal Oracle (z-20) -->
+      <div class="hidden sm:flex absolute inset-[26%] z-20 items-center justify-center pointer-events-none">
+        <div class="relative w-full h-full rounded-full pointer-events-auto shadow-2xl">
+          <div class="absolute inset-0 rounded-full prismatic-ring pointer-events-none"></div>
+          <div class="oracle-core-3d absolute inset-[3px] rounded-full p-5 md:p-7 flex flex-col items-center justify-center text-center">
+            <span id="prompt-category-desktop" class="px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-pink-500/30 to-cyan-500/30 text-yellow-200 border border-white/25 mb-2">
+              Trait
+            </span>
+            <p id="prompt-text-desktop" class="text-sm md:text-base font-bold text-white leading-snug max-w-[235px]"></p>
+
+            <p id="feedback-desktop" class="mt-2 text-xs text-yellow-300 font-semibold min-h-[1.25rem] max-w-[235px]"></p>
+
+            <div class="mt-3 flex items-center gap-2">
+              <button id="reveal-btn-desktop" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 hover:brightness-110 text-white text-xs font-extrabold shadow-lg transition cursor-pointer">
+                Reveal Oracle
+              </button>
+              <button id="next-btn-desktop" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-extrabold shadow-lg transition cursor-pointer hidden">
+                Next Vision →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Center Orb (z-20, non-blocking) -->
+      <div class="flex sm:hidden absolute inset-[33%] z-20 items-center justify-center pointer-events-none">
+        <div class="relative w-full h-full rounded-full">
+          <div class="absolute inset-0 rounded-full prismatic-ring pointer-events-none"></div>
+          <div class="oracle-core-3d absolute inset-[2px] rounded-full flex flex-col items-center justify-center text-center p-2">
+            <span class="text-xl text-yellow-300 animate-pulse">☽✦☾</span>
+            <span id="mobile-orb-status" class="text-[10px] font-bold text-cyan-200 mt-1">Tap spheres</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 Clickable 3D Zodiac Spheres (z-30, top interactive layer!) -->
+      <div id="zodiac-ring" class="absolute inset-0 z-30 pointer-events-none"></div>
+
+    </div>
+
+    <!-- Mobile Prompt & Controls Card -->
+    <section class="sm:hidden oracle-core-3d rounded-2xl p-4 w-full max-w-sm text-center space-y-2.5 z-20">
+      <div class="flex items-center justify-center">
+        <span id="prompt-category-mobile" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-pink-500/30 to-cyan-500/30 text-yellow-200 border border-white/25">
+          Trait
+        </span>
+      </div>
+      <p id="prompt-text-mobile" class="text-sm font-bold text-white leading-relaxed"></p>
+      <p id="feedback-mobile" class="text-xs text-yellow-300 font-semibold min-h-[1rem]"></p>
+      <div class="flex items-center justify-center gap-2 pt-1">
+        <button id="reveal-btn-mobile" type="button" class="px-5 py-2 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white text-xs font-extrabold shadow-lg cursor-pointer">
+          Reveal Oracle
+        </button>
+        <button id="next-btn-mobile" type="button" class="px-5 py-2 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer hidden">
+          Next Vision →
+        </button>
+      </div>
+    </section>
+
+    <!-- Legend -->
+    <div class="flex flex-wrap items-center justify-center gap-5 text-[11px] text-fuchsia-100/80 pb-2">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 ring-2 ring-white inline-block"></span> Selected Sphere</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-gradient-to-r from-yellow-300 via-pink-500 to-cyan-400 shadow-[0_0_10px_#fde047] inline-block"></span> Matching Zodiac (Glow)</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // All 12 Zodiacs with vivid full-spectrum 3D sphere colors & artistic SVG sigils
+      const ZODIACS = [
+        {
+          id: 'aries', name: 'Aries',
+          light: '#ff6b6b', mid: '#c9184a', glow: 'rgba(255, 77, 109, 0.7)',
+          svg: '<path d="M12 19V9m0 0c0-3.5-2.5-5-4.5-5S3.5 5.5 3.5 8m8.5 1c0-3.5 2.5-5 4.5-5s4 1.5 4 4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>'
+        },
+        {
+          id: 'taurus', name: 'Taurus',
+          light: '#ff9e00', mid: '#b5179e', glow: 'rgba(255, 158, 0, 0.7)',
+          svg: '<circle cx="12" cy="14" r="5" stroke="currentColor" stroke-width="2.1" fill="none"/><path d="M6.5 5c1 3 3.2 4 5.5 4s4.5-1 5.5-4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="12" cy="14" r="1.3" fill="currentColor"/>'
+        },
+        {
+          id: 'gemini', name: 'Gemini',
+          light: '#ffe600', mid: '#e85d04', glow: 'rgba(255, 230, 0, 0.7)',
+          svg: '<path d="M6 5.5c4 1.5 8 1.5 12 0M6 18.5c4-1.5 8-1.5 12 0M9 6.5v11M15 6.5v11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
+        },
+        {
+          id: 'cancer', name: 'Cancer',
+          light: '#80ff72', mid: '#008000', glow: 'rgba(128, 255, 114, 0.65)',
+          svg: '<circle cx="7.5" cy="9" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 7.2c4-.8 7.5 1 9 3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16.5" cy="15" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14.5 16.8c-4 .8-7.5-1-9-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
+        },
+        {
+          id: 'leo', name: 'Leo',
+          light: '#00f5d4', mid: '#007f5f', glow: 'rgba(0, 245, 212, 0.7)',
+          svg: '<circle cx="8" cy="14" r="3" stroke="currentColor" stroke-width="2.1" fill="none"/><path d="M10.5 12.2c1-4.5 4.5-6.7 6.8-4.7 2 1.8.8 5.2-1 7.2-1.4 1.6-1 3.8 1.2 4.3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
+        },
+        {
+          id: 'virgo', name: 'Virgo',
+          light: '#00bbf9', mid: '#023e8a', glow: 'rgba(0, 187, 249, 0.7)',
+          svg: '<path d="M5 17V7.5c0-1.5 2.5-1.5 2.5 0V17m0-9.5c0-1.5 3-1.5 3 0V17m0-9.5c0-1.5 3-1.5 3 0V15c0 2.5 2.2 4 4.5 2.5 1.8-1.2 1.5-4.5-1-5.5-2-.8-3.5 1-3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        },
+        {
+          id: 'libra', name: 'Libra',
+          light: '#4cc9f0', mid: '#3a0ca3', glow: 'rgba(76, 201, 240, 0.7)',
+          svg: '<path d="M4.5 18h15M4.5 14h4a3.5 3.5 0 1 1 7 0h4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="12" cy="10.5" r="1.2" fill="currentColor"/>'
+        },
+        {
+          id: 'scorpio', name: 'Scorpio',
+          light: '#9b5de5', mid: '#560bad', glow: 'rgba(155, 93, 229, 0.75)',
+          svg: '<path d="M4.5 17V7.5c0-1.5 2.8-1.5 2.8 0V17m0-9.5c0-1.5 3-1.5 3 0V17m0-9.5c0-1.5 3-1.5 3 0V15c0 2.2 1.5 3.2 3.5 2.5l2.5-2m0 0-2.5-.5m2.5.5-.6 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        },
+        {
+          id: 'sagittarius', name: 'Sagittarius',
+          light: '#f15bb5', mid: '#7209b7', glow: 'rgba(241, 91, 181, 0.75)',
+          svg: '<path d="M6 18 18 6m0 0h-6m6 0v6M8.5 11.5l4 4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        },
+        {
+          id: 'capricorn', name: 'Capricorn',
+          light: '#ff007f', mid: '#800f2f', glow: 'rgba(255, 0, 127, 0.7)',
+          svg: '<path d="M5 7l3.5 10L12 7v8c0 2.8 2 4.5 4.2 3.8 2-.6 2.8-3 1.3-4.3-1.5-1.3-3.8-.2-3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        },
+        {
+          id: 'aquarius', name: 'Aquarius',
+          light: '#38b000', mid: '#006466', glow: 'rgba(56, 176, 0, 0.7)',
+          svg: '<path d="M4.5 10l2.5-2.5L9.5 10 12 7.5 14.5 10 17 7.5 19.5 10M4.5 15.5 7 13l2.5 2.5L12 13l2.5 2.5L17 13l2.5 2.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        },
+        {
+          id: 'pisces', name: 'Pisces',
+          light: '#ff70a6', mid: '#ff4d6d', glow: 'rgba(255, 112, 166, 0.7)',
+          svg: '<path d="M7 5.5c2.8 4 2.8 9 0 13M17 5.5c-2.8 4-2.8 9 0 13M5.5 12h13" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>'
+        }
+      ];
+
+      const ORACLE_PROMPTS = [
+        {
+          category: 'Social Situation',
+          text: 'Turns a casual board game into an Olympic championship.',
+          matches: ['aries', 'leo', 'capricorn'],
+          note: 'Fire drive & Capricorn ambition never play just "for fun".'
+        },
+        {
+          category: 'Characteristic',
+          text: 'Starts five new hobbies on Monday and forgets them all by Friday.',
+          matches: ['gemini', 'sagittarius', 'aquarius'],
+          note: 'Curious Air & Sagittarius energy loves the thrill of something new.'
+        },
+        {
+          category: 'Friendship',
+          text: 'Brings snacks, a cozy blanket, and emotional support to every hangout.',
+          matches: ['taurus', 'cancer', 'pisces'],
+          note: 'Nurturing Water & comfort-loving Taurus always take care of the group.'
+        },
+        {
+          category: 'Trait',
+          text: 'Remembers a betrayal for 10 years, yet fiercely protects the people they love.',
+          matches: ['scorpio', 'taurus', 'cancer'],
+          note: 'Deep loyalty and long memories define Scorpio, Taurus, and Cancer.'
+        },
+        {
+          category: 'Daily Life',
+          text: 'Has a color-coded spreadsheet for a 2-day weekend trip.',
+          matches: ['virgo', 'capricorn'],
+          note: 'Earth-sign precision! Virgo and Capricorn thrive on airtight plans.'
+        },
+        {
+          category: 'Social Vibe',
+          text: 'Takes 20 minutes to pick a restaurant because they want everyone to be happy.',
+          matches: ['libra', 'pisces', 'cancer'],
+          note: 'Harmony-seeking Libra and empathetic Water signs put the group first.'
+        },
+        {
+          category: 'Energy',
+          text: 'Walks into a room and somehow becomes the main character within 60 seconds.',
+          matches: ['leo', 'aries', 'sagittarius'],
+          note: 'Bold Fire signs naturally radiate magnetic, center-stage presence.'
+        },
+        {
+          category: 'Mystery',
+          text: 'Needs 3 business days to emotionally recover from one social event.',
+          matches: ['pisces', 'cancer', 'scorpio', 'virgo'],
+          note: 'Sensitive Water signs and analytical Virgo recharge in quiet solitude.'
+        },
+        {
+          category: 'Mindset',
+          text: 'Questions the rules just to see if there is a smarter, weirder way to do it.',
+          matches: ['aquarius', 'gemini', 'sagittarius'],
+          note: 'Independent Aquarius and inventive Air/Fire minds love breaking conventions.'
+        },
+        {
+          category: 'Work & Ambition',
+          text: 'Quietly works twice as hard as everyone else until they run the whole place.',
+          matches: ['capricorn', 'scorpio', 'virgo'],
+          note: 'Relentless focus and strategic patience power Capricorn, Scorpio, and Virgo.'
+        },
+        {
+          category: 'Romance',
+          text: 'Falls in love with an idealized daydream before even learning their last name.',
+          matches: ['pisces', 'libra', 'leo'],
+          note: 'Hopeless romantics! Pisces, Libra, and Leo adore grand love stories.'
+        },
+        {
+          category: 'Comfort',
+          text: 'Refuses to leave the couch once the comfy pajamas are on.',
+          matches: ['taurus', 'cancer'],
+          note: 'Homebodies at heart — Taurus and Cancer guard their cozy peace.'
+        }
+      ];
+
+      const els = {
+        ring: document.getElementById('zodiac-ring'),
+        scoreVal: document.getElementById('score-val'),
+        roundVal: document.getElementById('round-val'),
+        promptCatDesktop: document.getElementById('prompt-category-desktop'),
+        promptTextDesktop: document.getElementById('prompt-text-desktop'),
+        feedbackDesktop: document.getElementById('feedback-desktop'),
+        revealBtnDesktop: document.getElementById('reveal-btn-desktop'),
+        nextBtnDesktop: document.getElementById('next-btn-desktop'),
+        promptCatMobile: document.getElementById('prompt-category-mobile'),
+        promptTextMobile: document.getElementById('prompt-text-mobile'),
+        feedbackMobile: document.getElementById('feedback-mobile'),
+        revealBtnMobile: document.getElementById('reveal-btn-mobile'),
+        nextBtnMobile: document.getElementById('next-btn-mobile'),
+        mobileOrbStatus: document.getElementById('mobile-orb-status')
+      };
+
+      const state = {
+        score: 0,
+        round: 1,
+        selected: new Set(),
+        revealed: false,
+        currentPrompt: null,
+        usedIndices: []
+      };
+
+      // Rainbow Starfield
+      function initStarfield() {
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        const starColors = ['#ff4d6d', '#ffbe0b', '#00f5d4', '#00bbf9', '#f15bb5', '#80ff72', '#ffffff'];
+        let stars = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          const count = Math.min(180, Math.floor((canvas.width * canvas.height) / 8000));
+          stars = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.8 + 0.4,
+            color: starColors[Math.floor(Math.random() * starColors.length)],
+            alpha: Math.random() * 0.7 + 0.25,
+            delta: (Math.random() * 0.018 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+          }));
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const s of stars) {
+            s.alpha += s.delta;
+            if (s.alpha <= 0.15 || s.alpha >= 0.95) s.delta *= -1;
+            ctx.globalAlpha = s.alpha;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+      }
+
+      function renderWheel() {
+        els.ring.innerHTML = '';
+        const radiusPct = 43.5;
+
+        ZODIACS.forEach((z, idx) => {
+          const angleDeg = idx * 30 - 90;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const leftPct = 50 + radiusPct * Math.cos(angleRad);
+          const topPct = 50 + radiusPct * Math.sin(angleRad);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.id = z.id;
+          btn.style.left = `${leftPct}%`;
+          btn.style.top = `${topPct}%`;
+          btn.style.setProperty('--orb-light', z.light);
+          btn.style.setProperty('--orb-mid', z.mid);
+          btn.style.setProperty('--orb-glow', z.glow);
+          btn.className = 'zodiac-sphere pointer-events-auto absolute w-14 h-14 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center text-center cursor-pointer select-none';
+
+          const isMatch = state.currentPrompt && state.currentPrompt.matches.includes(z.id);
+          const wasPicked = state.selected.has(z.id);
+
+          if (state.revealed) {
+            btn.disabled = true;
+            if (isMatch) {
+              btn.classList.add('is-correct-glow');
+            } else if (wasPicked) {
+              btn.classList.add('is-missed-wrong');
+            } else {
+              btn.classList.add('is-dimmed');
+            }
+          } else if (wasPicked) {
+            btn.classList.add('is-selected');
+          }
+
+          btn.innerHTML = `
+            <svg viewBox="0 0 24 24" class="w-5 h-5 sm:w-7 sm:h-7 text-white sigil-glow pointer-events-none" aria-hidden="true">${z.svg}</svg>
+            <span class="text-[9px] sm:text-[10px] font-extrabold tracking-wide text-white mt-0.5 drop-shadow pointer-events-none">${z.name}</span>
+          `;
+
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.revealed) return;
+            if (state.selected.has(z.id)) {
+              state.selected.delete(z.id);
+            } else {
+              state.selected.add(z.id);
+            }
+            updateSelectionUI();
+          });
+
+          els.ring.appendChild(btn);
+        });
+      }
+
+      function updateSelectionUI() {
+        const nodes = els.ring.querySelectorAll('.zodiac-sphere');
+        nodes.forEach(node => {
+          const id = node.dataset.id;
+          node.classList.toggle('is-selected', state.selected.has(id));
+        });
+        const count = state.selected.size;
+        els.mobileOrbStatus.textContent = count === 0 ? 'Tap spheres' : `${count} selected`;
+      }
+
+      function pickRandomPrompt() {
+        if (state.usedIndices.length >= ORACLE_PROMPTS.length) {
+          state.usedIndices = [];
+        }
+        const available = ORACLE_PROMPTS.map((_, i) => i).filter(i => !state.usedIndices.includes(i));
+        const chosenIdx = available[Math.floor(Math.random() * available.length)];
+        state.usedIndices.push(chosenIdx);
+        return ORACLE_PROMPTS[chosenIdx];
+      }
+
+      function loadPrompt() {
+        state.selected.clear();
+        state.revealed = false;
+        state.currentPrompt = pickRandomPrompt();
+
+        els.promptCatDesktop.textContent = state.currentPrompt.category;
+        els.promptTextDesktop.textContent = state.currentPrompt.text;
+        els.feedbackDesktop.textContent = '';
+
+        els.promptCatMobile.textContent = state.currentPrompt.category;
+        els.promptTextMobile.textContent = state.currentPrompt.text;
+        els.feedbackMobile.textContent = '';
+        els.mobileOrbStatus.textContent = 'Tap spheres';
+
+        els.revealBtnDesktop.classList.remove('hidden');
+        els.nextBtnDesktop.classList.add('hidden');
+        els.revealBtnMobile.classList.remove('hidden');
+        els.nextBtnMobile.classList.add('hidden');
+
+        renderWheel();
+      }
+
+      function revealAnswer() {
+        if (state.revealed) return;
+        if (state.selected.size === 0) {
+          els.feedbackDesktop.textContent = 'Pick at least one zodiac sphere first!';
+          els.feedbackMobile.textContent = 'Pick at least one zodiac sphere first!';
+          return;
+        }
+
+        state.revealed = true;
+        const matches = state.currentPrompt.matches;
+        let hits = 0;
+        let wrong = 0;
+        state.selected.forEach(id => {
+          if (matches.includes(id)) hits += 1;
+          else wrong += 1;
+        });
+
+        const roundPoints = Math.max(0, hits * 10 - wrong * 5);
+        state.score += roundPoints;
+        els.scoreVal.textContent = String(state.score);
+
+        const msg = `${hits}/${matches.length} matched! ${state.currentPrompt.note}`;
+        els.feedbackDesktop.textContent = msg;
+        els.feedbackMobile.textContent = msg;
+        els.mobileOrbStatus.textContent = `${hits}/${matches.length} hits`;
+
+        els.revealBtnDesktop.classList.add('hidden');
+        els.nextBtnDesktop.classList.remove('hidden');
+        els.revealBtnMobile.classList.add('hidden');
+        els.nextBtnMobile.classList.remove('hidden');
+
+        renderWheel();
+      }
+
+      function nextRound() {
+        state.round += 1;
+        els.roundVal.textContent = String(state.round);
+        loadPrompt();
+      }
+
+      els.revealBtnDesktop.addEventListener('click', revealAnswer);
+      els.revealBtnMobile.addEventListener('click', revealAnswer);
+      els.nextBtnDesktop.addEventListener('click', nextRound);
+      els.nextBtnMobile.addEventListener('click', nextRound);
+
+      initStarfield();
+      loadPrompt();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
